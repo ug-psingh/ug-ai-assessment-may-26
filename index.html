@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise AI Assessment: Claude vs Microsoft Copilot vs GitHub Copilot</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1a1f2e;
+    --border: #252a3a;
+    --text: #e8eaf0;
+    --muted: #7a82a0;
+    --accent-claude: #d4845a;
+    --accent-ms: #3a8fd4;
+    --accent-gh: #6e8f3a;
+    --danger: #e05a5a;
+    --warn: #d4a85a;
+    --good: #5ab87e;
+    --claude-glow: rgba(212,132,90,0.12);
+    --ms-glow: rgba(58,143,212,0.12);
+    --gh-glow: rgba(110,143,58,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 14px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 64px 48px 56px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::before {
+    content:'';
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(212,132,90,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 20% 50%, rgba(58,143,212,0.06) 0%, transparent 70%);
+  }
+  .hero-tag {
+    display:inline-block;
+    font-family:'Syne', sans-serif;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color: var(--accent-claude);
+    border:1px solid rgba(212,132,90,0.35);
+    padding:5px 14px;
+    border-radius:2px;
+    margin-bottom:20px;
+  }
+  .hero h1 {
+    font-family:'Syne', sans-serif;
+    font-size:36px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+    line-height:1.15;
+    max-width:700px;
+    margin-bottom:14px;
+  }
+  .hero h1 span { color: var(--accent-claude); }
+  .hero p {
+    color: var(--muted);
+    max-width:600px;
+    font-size:14px;
+  }
+  .hero-meta {
+    display:flex; gap:24px; margin-top:28px; flex-wrap:wrap;
+  }
+  .hero-meta-item {
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; color:var(--muted);
+  }
+  .dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .dot-claude { background: var(--accent-claude); }
+  .dot-ms { background: var(--accent-ms); }
+  .dot-gh { background: var(--accent-gh); }
+
+  /* ── LAYOUT ── */
+  .container { max-width:1100px; margin:0 auto; padding:0 32px; }
+  section { padding:48px 0; border-bottom:1px solid var(--border); }
+  section:last-child { border-bottom:none; }
+
+  .section-label {
+    font-family:'Syne', sans-serif;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  h2 {
+    font-family:'Syne', sans-serif;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin-bottom:28px;
+  }
+  h3 {
+    font-family:'Syne', sans-serif;
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+
+  /* ── PRODUCT CARDS ── */
+  .product-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .product-card {
+    background: var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .product-card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+  }
+  .card-claude::before { background:var(--accent-claude); }
+  .card-ms::before { background:var(--accent-ms); }
+  .card-gh::before { background:var(--accent-gh); }
+  .card-claude { background: linear-gradient(135deg, var(--surface), rgba(212,132,90,0.05)); }
+  .card-ms { background: linear-gradient(135deg, var(--surface), rgba(58,143,212,0.05)); }
+  .card-gh { background: linear-gradient(135deg, var(--surface), rgba(110,143,58,0.05)); }
+  .product-name {
+    font-family:'Syne', sans-serif;
+    font-size:16px;
+    font-weight:800;
+    margin-bottom:4px;
+  }
+  .product-vendor { font-size:11px; color:var(--muted); margin-bottom:14px; }
+  .price-tag {
+    display:inline-block;
+    font-family:'Syne', sans-serif;
+    font-size:13px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:4px;
+    margin-bottom:14px;
+  }
+  .price-claude { background:rgba(212,132,90,0.15); color:var(--accent-claude); }
+  .price-ms { background:rgba(58,143,212,0.15); color:var(--accent-ms); }
+  .price-gh { background:rgba(110,143,58,0.15); color:var(--accent-gh); }
+  .card-features { list-style:none; display:flex; flex-direction:column; gap:7px; }
+  .card-features li {
+    display:flex; align-items:flex-start; gap:8px;
+    font-size:12.5px; line-height:1.4;
+  }
+  .card-features li::before {
+    content:'→'; font-size:10px; margin-top:2px; flex-shrink:0;
+  }
+  .card-claude .card-features li::before { color:var(--accent-claude); }
+  .card-ms .card-features li::before { color:var(--accent-ms); }
+  .card-gh .card-features li::before { color:var(--accent-gh); }
+
+  /* ── FEATURE MATRIX ── */
+  .matrix-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+  }
+  .matrix-table th, .matrix-table td {
+    padding:12px 16px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+  }
+  .matrix-table thead th {
+    font-family:'Syne', sans-serif;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    background:var(--surface2);
+    position:sticky; top:0;
+  }
+  .matrix-table thead th:first-child { border-radius:6px 0 0 0; }
+  .matrix-table thead th:last-child { border-radius:0 6px 0 0; }
+  .matrix-table tbody tr:hover { background:var(--surface2); }
+  .matrix-table td:first-child { color:var(--text); font-weight:500; }
+  .matrix-table td:not(:first-child) { text-align:center; }
+
+  .cat-header td {
+    font-family:'Syne', sans-serif;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--muted);
+    background:var(--bg);
+    padding:8px 16px;
+  }
+
+  /* rating icons */
+  .r-yes { color: var(--good); font-weight:700; }
+  .r-partial { color: var(--warn); font-weight:700; }
+  .r-no { color: var(--danger); font-weight:700; }
+  .r-best { color: var(--accent-claude); font-weight:700; font-size:11px; }
+  .r-note { color:var(--muted); font-size:11px; }
+
+  /* ── TWO COL ── */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+
+  /* ── TRADEOFF CARDS ── */
+  .tradeoff-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:22px;
+  }
+  .tradeoff-card.gain { border-left:3px solid var(--good); }
+  .tradeoff-card.lose { border-left:3px solid var(--danger); }
+  .tradeoff-card.partial { border-left:3px solid var(--warn); }
+  .tradeoff-card h3 { margin-bottom:12px; font-size:14px; }
+  .tradeoff-card.gain h3 { color:var(--good); }
+  .tradeoff-card.lose h3 { color:var(--danger); }
+  .tradeoff-card.partial h3 { color:var(--warn); }
+  .bullet-list { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .bullet-list li {
+    display:flex; align-items:flex-start; gap:8px;
+    font-size:12.5px; color:var(--muted); line-height:1.45;
+  }
+  .bullet-list li strong { color:var(--text); }
+  .icon { flex-shrink:0; margin-top:1px; }
+
+  /* ── SCENARIO TABLE ── */
+  .scenario-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
+  .scenario-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:18px;
+  }
+  .scenario-card h4 {
+    font-family:'Syne', sans-serif;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .scenario-card p { font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.45; }
+  .verdict-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .verdict-chip {
+    font-size:10.5px;
+    font-weight:600;
+    padding:3px 9px;
+    border-radius:20px;
+  }
+  .v-claude { background:rgba(212,132,90,0.2); color:var(--accent-claude); }
+  .v-ms { background:rgba(58,143,212,0.2); color:var(--accent-ms); }
+  .v-gh { background:rgba(110,143,58,0.2); color:var(--accent-gh); }
+  .v-tie { background:rgba(255,255,255,0.08); color:var(--muted); }
+
+  /* ── PRICING BREAKDOWN ── */
+  .pricing-row {
+    display:grid;
+    grid-template-columns:180px 1fr 1fr 1fr;
+    gap:0;
+    border-bottom:1px solid var(--border);
+    align-items:center;
+  }
+  .pricing-row:last-child { border-bottom:none; }
+  .pricing-row > div { padding:12px 16px; font-size:12.5px; }
+  .pricing-row.header > div {
+    font-family:'Syne', sans-serif;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    background:var(--surface2);
+  }
+  .pricing-row.header > div:nth-child(2) { color:var(--accent-claude); }
+  .pricing-row.header > div:nth-child(3) { color:var(--accent-ms); }
+  .pricing-row.header > div:nth-child(4) { color:var(--accent-gh); }
+  .pricing-wrap {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+  }
+
+  /* ── RECOMMENDATION BOX ── */
+  .rec-box {
+    background:linear-gradient(135deg, rgba(212,132,90,0.08) 0%, rgba(212,132,90,0.02) 100%);
+    border:1px solid rgba(212,132,90,0.3);
+    border-radius:10px;
+    padding:32px;
+  }
+  .rec-box h3 {
+    font-family:'Syne', sans-serif;
+    font-size:18px;
+    font-weight:800;
+    color:var(--accent-claude);
+    margin-bottom:16px;
+  }
+  .rec-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px; }
+  .rec-item {
+    background:rgba(0,0,0,0.2);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:16px;
+  }
+  .rec-item h4 {
+    font-family:'Syne', sans-serif;
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--accent-claude);
+    margin-bottom:8px;
+  }
+  .rec-item p { font-size:12px; color:var(--muted); line-height:1.5; }
+
+  /* ── PROGRESS BARS ── */
+  .score-row { display:flex; flex-direction:column; gap:10px; }
+  .score-item { display:flex; flex-direction:column; gap:4px; }
+  .score-label { display:flex; justify-content:space-between; font-size:12px; }
+  .score-label span:last-child { color:var(--muted); font-size:11px; }
+  .score-bar { height:6px; background:var(--border); border-radius:10px; overflow:hidden; }
+  .score-fill { height:100%; border-radius:10px; transition:width 0.8s ease; }
+  .fill-claude { background:var(--accent-claude); }
+  .fill-ms { background:var(--accent-ms); }
+  .fill-gh { background:var(--accent-gh); }
+
+  /* ── ALERT BOX ── */
+  .alert {
+    padding:14px 18px;
+    border-radius:6px;
+    font-size:12.5px;
+    margin-bottom:16px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .alert-info { background:rgba(58,143,212,0.1); border:1px solid rgba(58,143,212,0.25); color:#8bbfe0; }
+  .alert-warn { background:rgba(212,168,90,0.1); border:1px solid rgba(212,168,90,0.25); color:#d4a85a; }
+  .alert-good { background:rgba(90,184,126,0.1); border:1px solid rgba(90,184,126,0.25); color:#5ab87e; }
+  .alert p { line-height:1.5; }
+
+  footer {
+    padding:32px;
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    border-top:1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Enterprise AI Assessment · May 2026</div>
+  <h1>Claude vs <span>Microsoft Copilot</span><br>+ GitHub Copilot</h1>
+  <p>A comprehensive feature, tradeoff, and pricing analysis for teams evaluating an AI consolidation or replacement strategy. Based on your current 10-seat setup across MS Copilot (M365 + Teams AI Notes), and GitHub Copilot (VS Code).</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><span class="dot dot-claude"></span> Claude (Anthropic)</div>
+    <div class="hero-meta-item"><span class="dot dot-ms"></span> Microsoft 365 Copilot</div>
+    <div class="hero-meta-item"><span class="dot dot-gh"></span> GitHub Copilot</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ── PRODUCT OVERVIEW ── -->
+<section>
+  <div class="section-label">Product Overview</div>
+  <h2>What You're Currently Running & What Claude Offers</h2>
+  <div class="product-grid">
+
+    <div class="product-card card-claude">
+      <div class="product-name">Claude Team / Enterprise</div>
+      <div class="product-vendor">Anthropic · All-in-one replacement</div>
+      <div class="price-tag price-claude">~$25–30/seat/mo (Team Standard)</div>
+      <ul class="card-features">
+        <li>Chat, coding, reasoning, writing, research — single tool</li>
+        <li>Claude Code (terminal agent) for autonomous dev work</li>
+        <li>Cowork for desktop automation & file/task management</li>
+        <li>200K context window (500K on Enterprise)</li>
+        <li>MCP connectors: M365, GitHub, Slack, Jira, Notion & more</li>
+        <li>Projects & knowledge bases for team collaboration</li>
+        <li>Web search, deep research, code execution built-in</li>
+        <li>Extended reasoning (Opus 4.6) for complex tasks</li>
+      </ul>
+    </div>
+
+    <div class="product-card card-ms">
+      <div class="product-name">Microsoft 365 Copilot</div>
+      <div class="product-vendor">Microsoft · Productivity suite AI</div>
+      <div class="price-tag price-ms">$30/seat/mo (Enterprise add-on)</div>
+      <ul class="card-features">
+        <li>Deep Office app integration: Word, Excel, PowerPoint, Outlook</li>
+        <li>Teams AI: live meeting transcription + action items</li>
+        <li>Microsoft Graph grounding from SharePoint, OneDrive, Teams</li>
+        <li>BizChat unified interface across M365 apps</li>
+        <li>Copilot Studio for custom agent building</li>
+        <li>Copilot Pages for collaborative AI content</li>
+        <li>Excel formula suggestions & data analysis in-cell</li>
+        <li>Requires qualifying M365 E3/E5 base license</li>
+      </ul>
+    </div>
+
+    <div class="product-card card-gh">
+      <div class="product-name">GitHub Copilot Business</div>
+      <div class="product-vendor">GitHub / Microsoft · Developer AI</div>
+      <div class="price-tag price-gh">$19/seat/mo → usage-based Jun 2026</div>
+      <ul class="card-features">
+        <li>Inline code completion in VS Code, JetBrains, Vim, Xcode</li>
+        <li>Copilot Chat in IDE + GitHub.com (Enterprise)</li>
+        <li>Pull request summaries and code review (Enterprise)</li>
+        <li>Org codebase indexing for context-aware suggestions</li>
+        <li>Agent mode for autonomous multi-step coding</li>
+        <li>Powered by OpenAI + Microsoft models; Claude Haiku available</li>
+        <li>IP indemnification for org plans</li>
+        <li>Moving to token-based billing June 1, 2026</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURE MATRIX ── -->
+<section>
+  <div class="section-label">Feature Comparison</div>
+  <h2>Capability Matrix</h2>
+  <div style="overflow-x:auto;">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width:280px;">Feature</th>
+          <th>Claude (Team)</th>
+          <th>M365 Copilot</th>
+          <th>GitHub Copilot</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr class="cat-header"><td colspan="4">💬 Chat & General AI</td></tr>
+        <tr>
+          <td>General-purpose AI chat</td>
+          <td><span class="r-best">★ Best-in-class</span></td>
+          <td><span class="r-partial">⚡ M365-scoped</span></td>
+          <td><span class="r-partial">⚡ Dev-scoped</span></td>
+        </tr>
+        <tr>
+          <td>Extended reasoning / chain-of-thought</td>
+          <td><span class="r-yes">✓ Opus 4.6</span></td>
+          <td><span class="r-no">✗ Not available</span></td>
+          <td><span class="r-partial">⚡ Limited</span></td>
+        </tr>
+        <tr>
+          <td>Long document analysis</td>
+          <td><span class="r-best">★ 200K–500K tokens</span></td>
+          <td><span class="r-partial">⚡ Graph-grounded</span></td>
+          <td><span class="r-no">✗ Code focus</span></td>
+        </tr>
+        <tr>
+          <td>Web search & live research</td>
+          <td><span class="r-yes">✓ Built-in</span></td>
+          <td><span class="r-yes">✓ Bing-grounded</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>Deep research mode</td>
+          <td><span class="r-yes">✓ Multi-step</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>File upload & document QA</td>
+          <td><span class="r-yes">✓ PDF, docs, code</span></td>
+          <td><span class="r-yes">✓ OneDrive/SP</span></td>
+          <td><span class="r-partial">⚡ Code files only</span></td>
+        </tr>
+
+        <tr class="cat-header"><td colspan="4">📅 Meetings & M365 Ecosystem</td></tr>
+        <tr>
+          <td>Teams meeting transcription</td>
+          <td><span class="r-no">✗ Not native</span> <span class="r-note">(3rd-party via MCP)</span></td>
+          <td><span class="r-best">★ Native, real-time</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>Teams AI meeting notes</td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-best">★ Summarize + action items</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>Outlook email drafting (in-app)</td>
+          <td><span class="r-partial">⚡ Via browser/MCP</span></td>
+          <td><span class="r-best">★ Native inline</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>PowerPoint generation (in-app)</td>
+          <td><span class="r-partial">⚡ Claude can create PPTx files</span></td>
+          <td><span class="r-best">★ Native in PowerPoint</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>Excel formula assist (in-cell)</td>
+          <td><span class="r-partial">⚡ Via Claude in Excel (beta)</span></td>
+          <td><span class="r-best">★ Native inline</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>SharePoint & OneDrive grounding</td>
+          <td><span class="r-partial">⚡ Via M365 MCP connector</span></td>
+          <td><span class="r-best">★ Native Microsoft Graph</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+
+        <tr class="cat-header"><td colspan="4">💻 Coding & Developer Tools</td></tr>
+        <tr>
+          <td>VS Code inline code completion</td>
+          <td><span class="r-partial">⚡ Via Claude Code in terminal</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-best">★ Native, real-time</span></td>
+        </tr>
+        <tr>
+          <td>Agentic coding (terminal)</td>
+          <td><span class="r-best">★ Claude Code CLI</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-partial">⚡ Agent mode (IDE)</span></td>
+        </tr>
+        <tr>
+          <td>Codebase-aware context</td>
+          <td><span class="r-yes">✓ Via GitHub MCP</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-best">★ Native org indexing</span></td>
+        </tr>
+        <tr>
+          <td>Pull request summaries</td>
+          <td><span class="r-partial">⚡ Via GitHub MCP</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-yes">✓ Enterprise tier</span></td>
+        </tr>
+        <tr>
+          <td>Multi-language code support</td>
+          <td><span class="r-yes">✓ All major languages</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-yes">✓ All major languages</span></td>
+        </tr>
+        <tr>
+          <td>Code execution sandbox</td>
+          <td><span class="r-yes">✓ Built-in artifacts</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>IP indemnification</td>
+          <td><span class="r-no">✗ Not offered</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-yes">✓ Business/Enterprise</span></td>
+        </tr>
+
+        <tr class="cat-header"><td colspan="4">🔧 Platform & Integrations</td></tr>
+        <tr>
+          <td>MCP / third-party connectors</td>
+          <td><span class="r-best">★ 20+ connectors</span></td>
+          <td><span class="r-partial">⚡ Copilot Studio (extra cost)</span></td>
+          <td><span class="r-no">✗ Limited</span></td>
+        </tr>
+        <tr>
+          <td>Jira / Linear integration</td>
+          <td><span class="r-yes">✓ Native MCP</span></td>
+          <td><span class="r-partial">⚡ Custom agent needed</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>GitHub integration</td>
+          <td><span class="r-yes">✓ GitHub MCP connector</span></td>
+          <td><span class="r-no">✗ No</span></td>
+          <td><span class="r-best">★ Native</span></td>
+        </tr>
+        <tr>
+          <td>Slack integration</td>
+          <td><span class="r-yes">✓ MCP connector</span></td>
+          <td><span class="r-partial">⚡ Teams-only native</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>Shared team projects / knowledge base</td>
+          <td><span class="r-yes">✓ Team plan feature</span></td>
+          <td><span class="r-partial">⚡ SharePoint-based</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>API access for custom apps</td>
+          <td><span class="r-yes">✓ Anthropic API</span></td>
+          <td><span class="r-partial">⚡ Azure OpenAI / Graph API</span></td>
+          <td><span class="r-partial">⚡ GitHub Models API</span></td>
+        </tr>
+
+        <tr class="cat-header"><td colspan="4">🔒 Security & Compliance</td></tr>
+        <tr>
+          <td>SSO / SCIM provisioning</td>
+          <td><span class="r-yes">✓ Enterprise tier</span></td>
+          <td><span class="r-yes">✓ Native Entra ID</span></td>
+          <td><span class="r-yes">✓ Enterprise tier</span></td>
+        </tr>
+        <tr>
+          <td>Audit logs</td>
+          <td><span class="r-yes">✓ Enterprise</span></td>
+          <td><span class="r-yes">✓ M365 compliance center</span></td>
+          <td><span class="r-yes">✓ Enterprise</span></td>
+        </tr>
+        <tr>
+          <td>HIPAA readiness</td>
+          <td><span class="r-yes">✓ Enterprise + BAA</span></td>
+          <td><span class="r-yes">✓ E5 compliance</span></td>
+          <td><span class="r-no">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>No model training on your data</td>
+          <td><span class="r-yes">✓ Default off</span></td>
+          <td><span class="r-yes">✓ Committed</span></td>
+          <td><span class="r-yes">✓ Business/Enterprise</span></td>
+        </tr>
+        <tr>
+          <td>EU data residency</td>
+          <td><span class="r-partial">⚡ Contact sales</span></td>
+          <td><span class="r-yes">✓ EU boundary available</span></td>
+          <td><span class="r-partial">⚡ Limited</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── WHAT YOU TRADE OFF ── -->
+<section>
+  <div class="section-label">Migration Analysis</div>
+  <h2>What You'd Gain vs Lose by Going Claude-Only</h2>
+
+  <div class="two-col" style="margin-bottom:16px;">
+    <div class="tradeoff-card gain">
+      <h3>✅ You Gain with Claude</h3>
+      <ul class="bullet-list">
+        <li><span class="icon">◆</span><div><strong>Single tool for everything.</strong> One platform covers chat, coding, research, writing, and automation — reducing tool-switching and licensing complexity.</div></li>
+        <li><span class="icon">◆</span><div><strong>Superior reasoning & document analysis.</strong> Claude's 200K–500K token context window is unmatched for processing full codebases, long specs, or legal docs in one shot.</div></li>
+        <li><span class="icon">◆</span><div><strong>Claude Code for agentic development.</strong> Write, test, debug, and ship from the terminal — goes further than GitHub Copilot's IDE completion for complex multi-step tasks.</div></li>
+        <li><span class="icon">◆</span><div><strong>Wider connector ecosystem.</strong> MCP connectors to Jira, Linear, Notion, Slack, GitHub, Intercom, Asana — Claude plugs into your full toolchain, not just M365.</div></li>
+        <li><span class="icon">◆</span><div><strong>Cowork for non-developer automation.</strong> Desktop-level file and task automation for non-technical staff without needing Copilot Studio and Azure infrastructure.</div></li>
+        <li><span class="icon">◆</span><div><strong>Better general-purpose writing quality.</strong> Claude consistently benchmarks higher on nuanced writing, summarization, and instruction-following tasks vs GPT-4-based tools.</div></li>
+        <li><span class="icon">◆</span><div><strong>No prerequisite licensing.</strong> Claude Team/Enterprise is standalone — no need for M365 E3/E5 as an underlying requirement to unlock features.</div></li>
+      </ul>
+    </div>
+
+    <div class="tradeoff-card lose">
+      <h3>❌ You Lose with Claude (Critical Tradeoffs)</h3>
+      <ul class="bullet-list">
+        <li><span class="icon">◆</span><div><strong>Teams AI Meeting Notes — this is the big one.</strong> M365 Copilot's real-time meeting transcription, live action item capture, and post-call summaries inside Teams is deeply native. Claude has no equivalent right now.</div></li>
+        <li><span class="icon">◆</span><div><strong>Native Office app integration.</strong> Inline AI in Outlook, PowerPoint, Word, Excel is deeply embedded in M365 Copilot. Claude's equivalent relies on browser sidebars or separate tools — more friction.</div></li>
+        <li><span class="icon">◆</span><div><strong>VS Code inline completion.</strong> GitHub Copilot's keystroke-level tab completion while coding is not replicated by Claude Code (which works at a higher task level in terminal).</div></li>
+        <li><span class="icon">◆</span><div><strong>Microsoft Graph data grounding.</strong> M365 Copilot can natively surface content from SharePoint, Teams, OneDrive, and calendar to ground answers. Claude requires manual upload or connector setup.</div></li>
+        <li><span class="icon">◆</span><div><strong>IP indemnification for code.</strong> GitHub Copilot Business/Enterprise includes legal protection for generated code. Claude does not offer this.</div></li>
+        <li><span class="icon">◆</span><div><strong>Org codebase indexing.</strong> GitHub Copilot Enterprise natively indexes your org's repos for context-aware suggestions. Claude Code does this via MCP but requires more setup.</div></li>
+        <li><span class="icon">◆</span><div><strong>Microsoft EA bundle leverage.</strong> If your org has an existing Microsoft Enterprise Agreement, M365 Copilot may be heavily discounted or bundled.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tradeoff-card partial">
+    <h3>⚠️ Partial Replacements (Doable, with Friction)</h3>
+    <ul class="bullet-list" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <li><span class="icon">◆</span><div><strong>Office doc work:</strong> Claude can create and analyze Word, Excel, PDF files — but not inline inside those apps. Requires copying content back and forth.</div></li>
+      <li><span class="icon">◆</span><div><strong>Meeting notes:</strong> Use Tactiq, Otter.ai, or similar for Teams transcription + feed the transcript to Claude for summarization and analysis.</div></li>
+      <li><span class="icon">◆</span><div><strong>PR summaries:</strong> Claude via GitHub MCP connector can summarize PRs on request — but not auto-triggered like GitHub Copilot Enterprise.</div></li>
+      <li><span class="icon">◆</span><div><strong>M365 email drafting:</strong> Claude in browser sidebar or the Claude in Chrome extension covers Outlook web — not native Outlook client.</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── USE CASE SCORECARD ── -->
+<section>
+  <div class="section-label">Use Case Analysis</div>
+  <h2>Who Wins by Role & Scenario</h2>
+  <div class="scenario-grid">
+
+    <div class="scenario-card">
+      <h4>Backend / Platform Engineering</h4>
+      <p>Debugging infrastructure, writing Kubernetes configs, SQL work, API design, Jira ticket management — your UltraGenic UIT work.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-claude">Claude (Claude Code)</span>
+        <span class="verdict-chip v-gh">GH Copilot (IDE)</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>Meeting-Heavy Roles (PMs, Execs, Sales)</h4>
+      <p>Teams calls, action items, Outlook inbox management, PowerPoint decks — daily M365 workflow.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-ms">M365 Copilot</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>Research & Analysis</h4>
+      <p>Processing long specs, competitive analysis, synthesizing docs, data interpretation.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-claude">Claude (Deep Research)</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>Frontend / Full-Stack Dev (VS Code)</h4>
+      <p>Heavy inline completion, tab-autocomplete, quick refactors while staying in editor flow.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-gh">GH Copilot (native)</span>
+        <span class="verdict-chip v-claude">Claude Code (agentic)</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>DevOps / Infrastructure</h4>
+      <p>Writing Terraform, Helm charts, EKS configs, shell scripts — multi-file, terminal-based work like your eu-north-1/eu-west-1 setup.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-claude">Claude Code ★</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>Content & Documentation Writing</h4>
+      <p>PRDs, runbooks, design docs, internal wikis, ADRs, technical blog posts.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-claude">Claude ★</span>
+        <span class="verdict-chip v-tie">M365 (in Word)</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>Code Review & PR Workflows</h4>
+      <p>Reviewing diffs, generating PR descriptions, identifying issues at the repo level.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-gh">GH Copilot Enterprise</span>
+        <span class="verdict-chip v-claude">Claude via MCP</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>Excel / Data Analysis</h4>
+      <p>Formula writing, pivot tables, data cleaning — inside spreadsheets.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-ms">M365 Copilot ★</span>
+        <span class="verdict-chip v-claude">Claude in Excel (beta)</span>
+      </div>
+    </div>
+
+    <div class="scenario-card">
+      <h4>Custom Tool Building / Automation</h4>
+      <p>Building internal AI apps, workflow automations, Slack bots, agent pipelines.</p>
+      <div class="verdict-row">
+        <span class="verdict-chip v-claude">Claude API ★</span>
+        <span class="verdict-chip v-tie">MS Copilot Studio (extra cost)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section>
+  <div class="section-label">Cost Analysis</div>
+  <h2>Pricing Breakdown for 10 Seats</h2>
+
+  <div class="alert alert-warn">
+    <span>⚠</span>
+    <p><strong>GitHub Copilot billing is changing June 1, 2026</strong> — all plans are moving from request-based to usage-based (token consumption) billing. Monitor actual costs carefully post-migration. Business plan remains $19/user/month with $19 in AI credits included.</p>
+  </div>
+
+  <div class="pricing-wrap" style="margin-bottom:24px;">
+    <div class="pricing-row header">
+      <div>Plan / Scenario</div>
+      <div>Claude (Anthropic)</div>
+      <div>M365 Copilot</div>
+      <div>GitHub Copilot</div>
+    </div>
+    <div class="pricing-row">
+      <div>Per seat / month</div>
+      <div>~$25 (Team Standard)</div>
+      <div>$30 (Enterprise)</div>
+      <div>$19 (Business)</div>
+    </div>
+    <div class="pricing-row">
+      <div>10 seats / month</div>
+      <div>~$250</div>
+      <div>$300</div>
+      <div>$190</div>
+    </div>
+    <div class="pricing-row">
+      <div>10 seats / year</div>
+      <div>~$3,000</div>
+      <div>$3,600</div>
+      <div>~$2,280</div>
+    </div>
+    <div class="pricing-row">
+      <div>Current stack total/yr<br><span style="font-size:11px;color:var(--muted)">(MS Copilot + GitHub Copilot)</span></div>
+      <div>—</div>
+      <div>$3,600</div>
+      <div>$2,280</div>
+    </div>
+    <div class="pricing-row" style="background:rgba(212,132,90,0.05);">
+      <div><strong>Combined current / Claude only</strong></div>
+      <div style="color:var(--accent-claude);font-weight:700;">~$3,000/yr (Claude Team)</div>
+      <div style="color:var(--muted);">$5,880/yr combined</div>
+      <div style="color:var(--muted);">—</div>
+    </div>
+    <div class="pricing-row" style="background:rgba(212,132,90,0.05);">
+      <div><strong>With Teams Meeting Notes alternative<br></strong><span style="font-size:11px;color:var(--muted)">(e.g. Tactiq ~$20/user)</span></div>
+      <div style="color:var(--accent-claude);font-weight:700;">~$5,400/yr (Claude + Tactiq)</div>
+      <div style="color:var(--muted);">$5,880/yr</div>
+      <div style="color:var(--muted);">—</div>
+    </div>
+    <div class="pricing-row" style="background:rgba(212,132,90,0.05);">
+      <div><strong>Potential annual saving</strong></div>
+      <div style="color:var(--good);font-weight:700;">Save ~$480–$2,880/yr</div>
+      <div style="color:var(--muted);">Baseline</div>
+      <div style="color:var(--muted);">—</div>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <span>ℹ</span>
+    <p><strong>Important caveat:</strong> M365 Copilot requires an existing qualifying M365 E3/E5 base license. If you're already paying for M365, the Copilot add-on is the marginal cost. If not already on E3/E5, factor in ~$36–57/user/month for the base license. Claude Team is fully standalone.</p>
+  </div>
+
+  <div class="alert alert-good">
+    <span>✓</span>
+    <p><strong>Claude Team Premium</strong> (for developer-heavy teams) is approximately $125/seat/month and includes Claude Code + Cowork for all seats. Enterprise pricing is custom (starts ~$50K/yr minimum for larger orgs). Contact Anthropic sales for your exact 10-seat quote.</p>
+  </div>
+</section>
+
+<!-- ── STRENGTH SCORES ── -->
+<section>
+  <div class="section-label">Capability Scoring</div>
+  <h2>Relative Strength by Dimension</h2>
+  <div class="three-col">
+    <div>
+      <h3 style="color:var(--accent-claude); margin-bottom:16px;">Claude (Team)</h3>
+      <div class="score-row">
+        <div class="score-item">
+          <div class="score-label"><span>Reasoning & Analysis</span><span>95/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:95%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Writing Quality</span><span>95/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:95%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Agentic Coding (Terminal)</span><span>90/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:90%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Long Context</span><span>95/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:95%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>M365 Integration</span><span>40/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:40%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Meeting Intelligence</span><span>20/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:20%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>IDE Code Completion</span><span>40/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:40%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Integration Breadth</span><span>88/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-claude" style="width:88%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="color:var(--accent-ms); margin-bottom:16px;">M365 Copilot</h3>
+      <div class="score-row">
+        <div class="score-item">
+          <div class="score-label"><span>Reasoning & Analysis</span><span>72/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:72%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Writing Quality</span><span>75/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:75%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Agentic Coding</span><span>10/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:10%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Long Context</span><span>65/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:65%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>M365 Integration</span><span>99/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:99%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Meeting Intelligence</span><span>95/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:95%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>IDE Code Completion</span><span>10/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:10%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Integration Breadth</span><span>60/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-ms" style="width:60%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="color:var(--accent-gh); margin-bottom:16px;">GitHub Copilot</h3>
+      <div class="score-row">
+        <div class="score-item">
+          <div class="score-label"><span>Reasoning & Analysis</span><span>65/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:65%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Writing Quality</span><span>55/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:55%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Agentic Coding</span><span>75/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:75%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Long Context</span><span>40/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:40%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>M365 Integration</span><span>5/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:5%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Meeting Intelligence</span><span>0/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:0%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>IDE Code Completion</span><span>95/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:95%"></div></div>
+        </div>
+        <div class="score-item">
+          <div class="score-label"><span>Integration Breadth</span><span>35/100</span></div>
+          <div class="score-bar"><div class="score-fill fill-gh" style="width:35%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RECOMMENDATION ── -->
+<section>
+  <div class="section-label">Strategic Recommendation</div>
+  <h2>Decision Framework for UltraGenic Global</h2>
+
+  <div class="rec-box">
+    <h3>Our Assessment: Hybrid Approach Is Optimal for Now</h3>
+    <p style="color:var(--muted); font-size:13px; max-width:800px; line-height:1.65;">
+      A full Claude replacement is compelling for the engineering team, but the Teams AI meeting notes feature is a genuine gap that cannot be easily replicated without a third-party tool. The smartest move is a phased strategy: replace GitHub Copilot with Claude Code + Claude Team for engineers (stronger agentic capability), while evaluating whether M365 Copilot's $30/seat premium is justified purely for meeting intelligence.
+    </p>
+    <div class="rec-grid">
+      <div class="rec-item">
+        <h4>🔁 Replace GitHub Copilot → Claude Code</h4>
+        <p>Engineers on your team — especially doing platform/backend/DevOps work on EKS, K8s, and Node.js microservices — will gain significantly from Claude Code's agentic terminal workflow over GitHub Copilot's IDE completion. Estimated saving: ~$190/mo for 10 devs, while gaining superior capability for complex infrastructure tasks. If developers need inline VS Code completion, keep GitHub Copilot Free tier or use Claude as a pairing tool.</p>
+      </div>
+      <div class="rec-item">
+        <h4>🤔 Evaluate M365 Copilot Carefully</h4>
+        <p>The key question is: how much of the $300/mo (10 seats) is being spent just for Teams AI Meeting Notes? If meeting intelligence is the primary use case, consider a dedicated meeting AI tool (Tactiq, Otter.ai, Fireflies) at $20/user/month instead, and replace M365 Copilot with Claude for everything else. If your team is deeply embedded in Outlook/Excel/PowerPoint workflows, the native M365 integration is harder to replicate.</p>
+      </div>
+      <div class="rec-item">
+        <h4>📋 Immediate Pilot Recommendation</h4>
+        <p>Start a 30-day Claude Team trial with your engineers. Run Claude Code alongside GitHub Copilot in parallel and measure actual productivity outcomes. Use the GitHub MCP connector to replicate PR summaries and codebase-aware chat. Claude's 10-seat minimum aligns exactly with your current setup. Use your existing 10 Claude licenses to begin immediately.</p>
+      </div>
+      <div class="rec-item">
+        <h4>📌 Key Risks to Mitigate</h4>
+        <p><strong>Meeting notes gap:</strong> Identify a dedicated solution before dropping M365 Copilot. <strong>GitHub Copilot billing change:</strong> June 1, 2026 moves to usage-based — audit current token usage before committing. <strong>Claude Enterprise pricing:</strong> Base seat fee (~$20/seat) does not include usage; monitor token consumption carefully if scaling beyond Team plan. <strong>IP indemnification:</strong> If code IP protection matters to your org, GitHub Copilot Business is still the only tool offering this.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  Assessment compiled May 2026 · Pricing sourced from official Microsoft, GitHub, and Anthropic documentation · Scores are qualitative assessments based on publicly available information · Verify all pricing with vendors before procurement decisions
+</footer>
+
+</body>
+</html>
